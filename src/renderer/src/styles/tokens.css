@@ -1,0 +1,142 @@
+:root {
+  /* Inter (bundled, OFL) is the closest open match to Apple's SF Pro; the optical-size axis gives
+     the tighter "Display" cut automatically at large sizes. */
+  --font: 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Inter Variable', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  /* SF-style tracking: tighter as text gets bigger. */
+  --track-body: -0.011em;
+  --track-small: -0.006em;
+  --track-display: -0.022em;
+  --scale: 1;
+  /* Three body steps (16 / 14 / 13) + the focused-post and page-title display sizes. */
+  --fs-body: calc(16px * var(--scale));
+  --fs-small: calc(14px * var(--scale));
+  --fs-tiny: calc(13px * var(--scale));
+  --fs-name: calc(16px * var(--scale));
+  --fs-focus: calc(19px * var(--scale));
+  --fs-title: 21px;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+  --radius-xl: 24px;
+
+  --sidebar-w: 76px;
+  --header-h: 56px;
+  --controls-w: 150px;
+  --column: 760px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------- Light ---------- */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --window: transparent;
+  --sidebar-fallback: #eef0f4;
+  --surface: #ffffff;
+  --surface-2: #f5f6f8;
+  --surface-3: #eceef2;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --text: #121318;
+  --text-2: #5d6170;
+  --text-3: #8f93a1;
+  --separator: rgba(16, 20, 40, 0.08);
+  --separator-strong: rgba(16, 20, 40, 0.14);
+  --hover: rgba(16, 20, 40, 0.045);
+  --press: rgba(16, 20, 40, 0.08);
+
+  --accent: #0f8f9c;
+  --accent-strong: #0a7480;
+  --accent-soft: rgba(15, 143, 156, 0.12);
+  --on-accent: #ffffff;
+
+  --bsky: #1083fe;
+  --bsky-soft: rgba(16, 131, 254, 0.14);
+  --masto: #7a5af8;
+  --masto-soft: rgba(122, 90, 248, 0.14);
+
+  --like: #f43f6b;
+  --repost: #12a679;
+  --danger: #e5484d;
+
+  --thread-tint: #e9f3f6;
+  --thread-line: #b7d9e2;
+
+  --shadow-s: 0 1px 2px rgba(15, 20, 40, 0.06), 0 1px 1px rgba(15, 20, 40, 0.04);
+  --shadow-m: 0 6px 24px rgba(15, 20, 40, 0.1), 0 1px 3px rgba(15, 20, 40, 0.06);
+  --shadow-l: 0 24px 64px rgba(15, 20, 40, 0.2), 0 4px 14px rgba(15, 20, 40, 0.08);
+  --backdrop: rgba(18, 22, 36, 0.28);
+}
+
+/* ---------- Dark ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --sidebar-fallback: #141519;
+    --surface: #17181c;
+    --surface-2: #1e1f25;
+    --surface-3: #26272e;
+    --glass: rgba(23, 24, 28, 0.72);
+    --glass-strong: rgba(30, 31, 37, 0.9);
+    --text: #f1f2f5;
+    --text-2: #a9adba;
+    --text-3: #757987;
+    --separator: rgba(255, 255, 255, 0.07);
+    --separator-strong: rgba(255, 255, 255, 0.13);
+    --hover: rgba(255, 255, 255, 0.045);
+    --press: rgba(255, 255, 255, 0.08);
+    --accent: #2cc3cf;
+    --accent-strong: #5fd6df;
+    --accent-soft: rgba(44, 195, 207, 0.16);
+    --on-accent: #05262a;
+    --bsky: #4ba3ff;
+    --bsky-soft: rgba(75, 163, 255, 0.16);
+    --masto: #a08bff;
+    --masto-soft: rgba(160, 139, 255, 0.16);
+    --like: #ff5c84;
+    --repost: #2fd39a;
+    --thread-tint: #142327;
+    --thread-line: #2a4a52;
+    --shadow-s: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-m: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-l: 0 28px 70px rgba(0, 0, 0, 0.6), 0 4px 14px rgba(0, 0, 0, 0.35);
+    --backdrop: rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sidebar-fallback: #141519;
+  --surface: #17181c;
+  --surface-2: #1e1f25;
+  --surface-3: #26272e;
+  --glass: rgba(23, 24, 28, 0.72);
+  --glass-strong: rgba(30, 31, 37, 0.9);
+  --text: #f1f2f5;
+  --text-2: #a9adba;
+  --text-3: #757987;
+  --separator: rgba(255, 255, 255, 0.07);
+  --separator-strong: rgba(255, 255, 255, 0.13);
+  --hover: rgba(255, 255, 255, 0.045);
+  --press: rgba(255, 255, 255, 0.08);
+  --accent: #2cc3cf;
+  --accent-strong: #5fd6df;
+  --accent-soft: rgba(44, 195, 207, 0.16);
+  --on-accent: #05262a;
+  --bsky: #4ba3ff;
+  --bsky-soft: rgba(75, 163, 255, 0.16);
+  --masto: #a08bff;
+  --masto-soft: rgba(160, 139, 255, 0.16);
+  --like: #ff5c84;
+  --repost: #2fd39a;
+  --thread-tint: #142327;
+  --thread-line: #2a4a52;
+  --shadow-s: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-m: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-l: 0 28px 70px rgba(0, 0, 0, 0.6), 0 4px 14px rgba(0, 0, 0, 0.35);
+  --backdrop: rgba(0, 0, 0, 0.5);
+}

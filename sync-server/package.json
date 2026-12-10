@@ -1,0 +1,22 @@
+{
+  "name": "mare-sync-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsx --test test/sync.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@atproto/identity": "^0.5.30",
+    "@atproto/xrpc-server": "^0.13.22",
+    "@upstash/redis": "^1.41.1"
+  },
+  "devDependencies": {
+    "@atproto/crypto": "^0.5.9",
+    "@types/node": "^26.6.12",
+    "@vercel/node": "^38.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,36 @@
+appId: app.mare.desktop
+productName: Maré
+copyright: Copyright © 2026 Fabio Silverio
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+asarUnpack:
+  - resources/**
+win:
+  icon: build/icon.ico
+  executableName: Mare
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Maré
+  artifactName: Mare-Setup-${version}.${ext}
+portable:
+  artifactName: Mare-Portatil-${version}.${ext}
+npmRebuild: false
+publish:
+  provider: github
+  owner: FabioSilverio
+  repo: mare
+  releaseType: release

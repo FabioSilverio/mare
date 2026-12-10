@@ -1,0 +1,176 @@
+/* Thread page sits on the tinted surface; posts float on white cards. */
+.thread-page .scroller {
+  background: var(--thread-tint);
+}
+.thread-page .header {
+  background: color-mix(in srgb, var(--thread-tint) 75%, transparent);
+}
+
+.thread-card {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 6px 12px 4px;
+  box-shadow: var(--shadow-s);
+  margin-bottom: 10px;
+}
+.focus-card {
+  padding: 10px 16px 8px;
+  box-shadow: var(--shadow-m);
+}
+.chain-card {
+  padding: 6px 16px 4px;
+}
+
+.post.focus {
+  grid-template-columns: 56px 1fr;
+}
+.post.focus .post-text {
+  font-size: var(--fs-focus);
+  line-height: 1.42;
+  margin-top: 10px;
+}
+.focus-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.focus-head .post-handle {
+  display: block;
+  margin-top: 1px;
+}
+.focus-meta {
+  margin-top: 12px;
+  font-size: var(--fs-small);
+  color: var(--text-3);
+}
+.thread-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: var(--fs-tiny);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ancestors: compact, connected by a line through the avatars */
+.ancestors {
+  position: relative;
+  margin-bottom: 6px;
+}
+.ancestor {
+  position: relative;
+}
+.ancestor::before {
+  content: '';
+  position: absolute;
+  left: 30px;
+  top: 52px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--thread-line);
+  border-radius: 2px;
+}
+.ancestor .post {
+  grid-template-columns: 40px 1fr;
+  padding-top: 10px;
+}
+
+/* Replies */
+.replies-area {
+  margin-top: 4px;
+}
+.no-replies {
+  text-align: center;
+  color: var(--text-3);
+  padding: 30px 0;
+  font-size: var(--fs-small);
+}
+.reply-card {
+  margin-bottom: 0;
+}
+
+.branch {
+  position: relative;
+  margin-left: 30px;
+  padding-left: 0;
+}
+.branch-node {
+  position: relative;
+  padding-left: 30px;
+}
+/* trunk */
+.branch-node::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--thread-line);
+}
+.branch-node.last::before {
+  bottom: auto;
+  height: 30px;
+}
+/* curved branch to the avatar */
+.branch-node > .connector {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 32px;
+  border-left: 2px solid var(--thread-line);
+  border-bottom: 2px solid var(--thread-line);
+  border-bottom-left-radius: 18px;
+}
+.branch-node > .post {
+  grid-template-columns: 40px 1fr;
+  padding-top: 12px;
+}
+.branch-node > .post.clickable:hover {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.branch > div {
+  padding-bottom: 6px;
+}
+
+.more-replies {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 14px 18px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: var(--fs-small);
+  font-weight: 650;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.more-replies:hover {
+  background: var(--surface);
+}
+.more-replies.nested {
+  margin-left: 30px;
+}
+
+.reply-fab {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  z-index: 30;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 50%, transparent), var(--shadow-m);
+}
+@media (max-width: 720px) {
+  .reply-fab {
+    bottom: 92px;
+  }
+}

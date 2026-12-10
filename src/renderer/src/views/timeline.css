@@ -1,0 +1,108 @@
+.guest-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 6px;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  background: var(--accent-soft);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+.guest-banner button {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.end-of-feed {
+  text-align: center;
+  color: var(--text-3);
+  padding: 28px 0;
+  font-size: var(--fs-small);
+}
+
+.fresh-item > .post {
+  animation: fresh-glow 2.4s var(--ease-out) 1;
+}
+@keyframes fresh-glow {
+  0% {
+    background: var(--accent-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* ---------- Pinned feeds on the home page ---------- */
+.feed-slot {
+  position: absolute;
+  inset: 0;
+}
+.feed-switcher-spacer {
+  height: 36px;
+}
+.feed-switcher-layer {
+  position: absolute;
+  z-index: 25;
+  top: calc(var(--header-h) + 2px);
+  left: 0;
+  right: 0;
+  padding: 0 20px;
+  pointer-events: none;
+}
+.feed-switcher {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  width: max-content;
+  max-width: 100%;
+}
+.feed-switcher::-webkit-scrollbar {
+  display: none;
+}
+.feed-pill {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-2);
+  isolation: isolate;
+}
+@media (hover: hover) and (pointer: fine) {
+  .feed-pill:hover:not(.active) {
+    color: var(--text);
+    background: var(--hover);
+  }
+}
+.feed-pill.active {
+  color: var(--text);
+}
+.feed-pill-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 17px;
+  background: var(--surface);
+  box-shadow: var(--shadow-m);
+}
+.feed-pill-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.feed-pill-net.bluesky {
+  color: var(--bsky);
+}
+.feed-pill-net.mastodon {
+  color: var(--masto);
+}

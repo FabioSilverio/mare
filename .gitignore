@@ -1,0 +1,6 @@
+node_modules
+out
+dist
+sync-server/node_modules
+sync-server/.vercel
+*.log
