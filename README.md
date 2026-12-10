@@ -24,7 +24,7 @@ npm install
 npm run dev        # app em modo desenvolvimento
 npm run typecheck
 npm run dist       # gera dist/Mare-Setup-*.exe
-npm run release    # publica um Release no GitHub (precisa de GH_TOKEN)
+npm run release    # depois de subir a versão no package.json: publica no GitHub e os apps se atualizam
 ```
 
 Feito com Electron, React, TypeScript, Motion e `@atproto/api`.

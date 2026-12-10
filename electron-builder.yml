@@ -33,4 +33,4 @@ publish:
   provider: github
   owner: FabioSilverio
   repo: mare
-  releaseType: release
+  releaseType: draft
