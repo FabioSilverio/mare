@@ -1,7 +1,7 @@
 {
   "name": "mare",
   "productName": "Maré",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Cliente de Bluesky e Mastodon para Windows",
   "main": "./out/main/index.js",
   "author": "Fabio Silverio",

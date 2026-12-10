@@ -308,7 +308,7 @@ export class BlueskyClient implements SocialClient {
       const { data } = await this.agent.app.bsky.feed.getFeed({ feed: DISCOVER_FEED, cursor, limit: 40 })
       return { items: data.feed.map(bskyFeedItem), cursor: data.cursor }
     }
-    const { data } = await this.agent.getTimeline({ cursor, limit: 50 })
+    const { data } = await this.agent.getTimeline({ cursor, limit: 100 })
     return { items: data.feed.map(bskyFeedItem), cursor: data.cursor }
   }
 

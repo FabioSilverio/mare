@@ -148,25 +148,61 @@ export function FeedView({ feed = 'home', switcher }: { feed?: 'home' | ListInfo
   const hh = () => (scrollRef.current?.parentElement?.querySelector<HTMLElement>('.header')?.offsetHeight ?? 56)
 
   /* ---------- initial load + restore reading position ---------- */
+  /** Set while older pages load to reach the saved position (the list is hidden meanwhile). */
+  const [restoring, setRestoring] = useState<LocalPos | null>(null)
+  /** Bumped when loading is done; the layout effect below then scrolls, after React rendered the items. */
+  const [restoreTick, setRestoreTick] = useState(0)
+  const pendingScroll = useRef<{ pos: LocalPos | null; reached: boolean } | null>(null)
+
   useEffect(() => {
     let cancelled = false
     restored.current = false
     void (async () => {
       await controller.init()
       const pos = await loadPos()
-      if (pos) await controller.loadUntil(pos.sortAt)
+      let reached = true
+      if (pos) {
+        const { items } = controller.store.getState()
+        const far = !items.length || items[items.length - 1].sortAt > pos.sortAt
+        if (far && !cancelled) setRestoring(pos)
+        reached = await controller.loadUntil(pos.sortAt)
+      }
       if (cancelled) return
-      requestAnimationFrame(() => {
-        if (pos) scrollToPosition(pos.postKey, pos.sortAt, false)
-        restored.current = true
-        recompute(false)
-      })
+      pendingScroll.current = { pos, reached }
+      setRestoring(null)
+      setRestoreTick((t) => t + 1)
     })()
     return () => {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller])
+
+  useLayoutEffect(() => {
+    const p = pendingScroll.current
+    if (!p) return
+    pendingScroll.current = null
+    if (p.pos) scrollToPosition(p.pos.postKey, p.pos.sortAt, false)
+    restored.current = true
+    recompute(false)
+    if (p.pos && !p.reached) {
+      const pos = p.pos
+      toast(`Não deu para voltar até onde você parou (${shortAge(pos.sortAt)} atrás)`, {
+        action: {
+          label: 'Continuar buscando',
+          run: async () => {
+            setRestoring(pos)
+            const ok = await controller.loadUntil(pos.sortAt, 120)
+            pendingScroll.current = { pos, reached: ok }
+            restored.current = false
+            setRestoring(null)
+            setRestoreTick((t) => t + 1)
+          }
+        }
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restoreTick])
 
   /** `key` is a TimelineItem key; falls back to the first entry at or before `sortAt`. */
   const scrollToPosition = useCallback((key: string, sortAt: string, smooth: boolean) => {
@@ -267,6 +303,8 @@ export function FeedView({ feed = 'home', switcher }: { feed?: 'home' | ListInfo
 
   /* ---------- refresh: timer, focus, after publishing ---------- */
   const refresh = useCallback(async () => {
+    // Not while the saved position is being restored: the jump must land first.
+    if (!restored.current) return
     captureAnchor()
     const atTop = (scrollRef.current?.scrollTop ?? 0) < 8
     pinTop.current = atTop && !userScrolled.current
@@ -459,8 +497,16 @@ export function FeedView({ feed = 'home', switcher }: { feed?: 'home' | ListInfo
           <button onClick={() => useApp.getState().selectTab('settings')}>Entrar</button>
         </div>
       )}
-      {firstLoad && <PostSkeleton count={6} />}
-      {!firstLoad && !items.length && !state.loadingOlder && (
+      {firstLoad && !restoring && <PostSkeleton count={6} />}
+      {restoring && (
+        <>
+          <div className="restore-note" role="status">
+            Voltando para onde você parou · {shortAge(restoring.sortAt)} atrás
+          </div>
+          <PostSkeleton count={5} />
+        </>
+      )}
+      {!restoring && !firstLoad && !items.length && !state.loadingOlder && (
         <EmptyState
           title={state.error ? 'Não foi possível carregar' : 'Nada por aqui ainda'}
           text={state.error ?? (isHome ? 'Siga algumas pessoas para encher sua timeline.' : 'Quando houver posts aqui, eles aparecem nesta tela.')}
@@ -472,7 +518,7 @@ export function FeedView({ feed = 'home', switcher }: { feed?: 'home' | ListInfo
         />
       )}
       <div className="timeline-list">
-        {items.map((item, i) => (
+        {!restoring && items.map((item, i) => (
           <TimelineRow
             key={item.key}
             item={item}
@@ -483,8 +529,8 @@ export function FeedView({ feed = 'home', switcher }: { feed?: 'home' | ListInfo
           />
         ))}
       </div>
-      {state.loadingOlder && items.length > 0 && <PostSkeleton count={2} />}
-      {!state.loadingOlder && items.length > 0 && state.sources.every((s) => s.exhausted) && (
+      {!restoring && state.loadingOlder && items.length > 0 && <PostSkeleton count={2} />}
+      {!restoring && !state.loadingOlder && items.length > 0 && state.sources.every((s) => s.exhausted) && (
         <div className="end-of-feed">Você chegou ao fim. 🌊</div>
       )}
     </Page>

@@ -17,6 +17,8 @@ export interface Source {
 }
 
 const RETRY_AFTER_MS = 30_000
+/** How many newer pages a refresh walks to reconnect with what's loaded before giving up. */
+const MAX_GAP_PAGES = 30
 
 function paused(s: Source): boolean {
   return s.exhausted || (!!s.failedAt && Date.now() - s.failedAt < RETRY_AFTER_MS)
@@ -178,29 +180,45 @@ export class FeedController {
     this.set({ refreshing: true })
     const before = new Set(st.items.map((i) => i.key))
     try {
-      const sources = await Promise.all(
-        st.sources.map(async (s) => {
+      type Outcome =
+        | { kind: 'prepend'; items: TimelineItem[] }
+        | { kind: 'restart'; items: TimelineItem[]; cursor?: string }
+        | { kind: 'failed' }
+      const outcomes = await Promise.all(
+        st.sources.map(async (s): Promise<Outcome> => {
           try {
             const known = new Set(s.items.map((x) => x.key))
             let page = await this.fetcher(s.network)
             const collected = [...page.items]
-            // Walk forward until we overlap what we already have (bounded).
-            for (let i = 0; i < 4 && page.cursor && s.items.length && !page.items.some((x) => known.has(x.key)); i++) {
+            // Walk forward until we overlap what we already have. Generous bound: after hours away
+            // (sleep, app left open) the gap can be thousands of posts, and restarting the source
+            // would throw away the reader's position.
+            for (let i = 0; i < MAX_GAP_PAGES && page.cursor && s.items.length && !page.items.some((x) => known.has(x.key)); i++) {
               page = await this.fetcher(s.network, page.cursor)
               collected.push(...page.items)
             }
             const overlapped = collected.some((x) => known.has(x.key))
-            if (!overlapped || !s.items.length) {
-              // Gap too large, or the source never loaded (e.g. it failed at startup): restart it.
-              return { ...s, items: collected, cursor: page.cursor, exhausted: !page.cursor, failedAt: undefined }
-            }
-            const fresh = collected.filter((x) => !known.has(x.key))
-            return { ...s, items: [...fresh, ...s.items], failedAt: undefined }
+            // Gap still too large, or the source never loaded (e.g. it failed at startup): restart it.
+            if (!overlapped || !s.items.length) return { kind: 'restart', items: collected, cursor: page.cursor }
+            return { kind: 'prepend', items: collected }
           } catch {
-            return { ...s, failedAt: Date.now() }
+            return { kind: 'failed' }
           }
         })
       )
+      // Apply to the *current* sources: older pages may have loaded meanwhile (restoring a position,
+      // infinite scroll), and the snapshot taken above would silently drop them.
+      const sources = this.store.getState().sources.map((s) => {
+        const i = st.sources.findIndex((x) => x.network === s.network)
+        const o = i < 0 ? undefined : outcomes[i]
+        if (!o) return s
+        if (o.kind === 'failed') return { ...s, failedAt: Date.now() }
+        if (o.kind === 'restart')
+          return { ...s, items: o.items, cursor: o.cursor, exhausted: !o.cursor, failedAt: undefined }
+        const known = new Set(s.items.map((x) => x.key))
+        const fresh = o.items.filter((x) => !known.has(x.key))
+        return { ...s, items: [...fresh, ...s.items], failedAt: undefined }
+      })
       const items = mergeSources(sources)
       const freshKeys = new Set(items.filter((i) => !before.has(i.key)).map((i) => i.key))
       this.set({ sources, refreshing: false, freshKeys, error: undefined })
@@ -211,14 +229,22 @@ export class FeedController {
     }
   }
 
-  /** Load older pages until an item at or before `sortAt` is present (bounded). */
-  async loadUntil(sortAt: string, maxPages = 15): Promise<void> {
-    for (let i = 0; i < maxPages; i++) {
-      const { items, sources } = this.store.getState()
-      if (items.length && items[items.length - 1].sortAt <= sortAt) return
-      if (!sources.some((s) => !paused(s))) return
+  /**
+   * Load older pages until an item at or before `sortAt` is present (bounded). Returns whether it
+   * got there. Every round loads all lagging sources in parallel.
+   */
+  async loadUntil(sortAt: string, maxRounds = 60): Promise<boolean> {
+    const reached = () => {
+      const { items } = this.store.getState()
+      return !!items.length && items[items.length - 1].sortAt <= sortAt
+    }
+    for (let i = 0; i < maxRounds; i++) {
+      if (reached()) return true
+      if (!this.store.getState().sources.some((s) => !paused(s))) break
       await this.loadOlder(sortAt)
     }
+    // Every source ran out before that point: the oldest loaded post is as close as it gets.
+    return reached() || this.store.getState().sources.every((s) => s.exhausted)
   }
 
   /** Remove one item everywhere (after deleting a post). */

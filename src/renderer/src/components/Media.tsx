@@ -28,9 +28,16 @@ export function VideoPlayer({ media, autoPlay }: { media: Extract<Media, { kind:
     if (!el || !visible) return
     let destroyed = false
     let hls: { destroy(): void } | null = null
-    if (media.hls && !el.canPlayType('application/vnd.apple.mpegurl')) {
+    if (media.hls) {
+      // Always prefer hls.js: recent Chromium answers canPlayType('application/vnd.apple.mpegurl')
+      // with "maybe" but then fails to play Bluesky's playlists (MEDIA_ERR_SRC_NOT_SUPPORTED).
       void import('hls.js').then(({ default: Hls }) => {
-        if (destroyed || !Hls.isSupported()) return
+        if (destroyed) return
+        if (!Hls.isSupported()) {
+          if (!el.src) el.src = media.url
+          setAttached(true)
+          return
+        }
         const h = new Hls({ capLevelToPlayerSize: true, maxBufferLength: 20 })
         h.on(Hls.Events.MANIFEST_PARSED, () => !destroyed && setAttached(true))
         h.loadSource(media.url)

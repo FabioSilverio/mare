@@ -106,3 +106,11 @@
 .feed-pill-net.mastodon {
   color: var(--masto);
 }
+
+.restore-note {
+  margin: 10px 0 4px;
+  text-align: center;
+  font-size: var(--fs-small, 13px);
+  color: var(--text-3);
+  letter-spacing: var(--track-small);
+}
